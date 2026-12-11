@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AireCali · Calidad del aire en Cali</title>
+<meta name="description" content="AireCali: prototipo de aplicación web para monitorear el PM2.5 y el Índice de Calidad del Aire por comuna en Santiago de Cali. Datos simulados.">
+<meta name="theme-color" content="#4fb3e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AireCali">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="top"><div class="in">
+<div class="brand"><h1>AireCali</h1><button id="install" class="install" hidden>Instalar app</button></div>
+<p>Prototipo de aplicación web: app ciudadana y panel institucional para monitorear el PM2.5 por comuna en Santiago de Cali. <strong>Todos los valores son simulados.</strong></p>
+<nav class="tabs" aria-label="Vistas">
+<a href="#app" id="t-app">App ciudadana</a>
+<a href="#panel" id="t-panel">Panel DAGMA</a>
+<a href="#datos" id="t-datos">Datos y método</a>
+</nav>
+</div></header>
+
+<main>
+<section class="view" id="v-app" aria-label="App ciudadana">
+<div class="appwrap">
+<div class="phone" role="region" aria-label="Simulación de la app móvil">
+<div class="status"><span id="clock">07:00</span><span>AireCali</span></div>
+<div class="scr" id="scr"></div>
+<nav class="bnav" aria-label="Navegación de la app">
+<button data-go="inicio" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+<button data-go="alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Alertas</button>
+<button data-go="reportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 0-3 0-5 1-8z"/></svg>Reportar</button>
+<button data-go="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Perfil</button>
+</nav>
+</div>
+<div class="guide">
+<h2>Cómo recorrer el prototipo</h2>
+<ol>
+<li>Mueve la <strong>hora simulada</strong> en Inicio: el pico de 6:30 a 8:30 a. m. cambia el color de los corredores viales.</li>
+<li>Activa <strong>Simular incendio en ladera oeste</strong>: las comunas del occidente pasan a naranja y aparecen alertas.</li>
+<li>Toca una comuna del mapa para ver su serie de 24 horas, la calidad del dato y las recomendaciones.</li>
+<li>En <strong>Alertas</strong>, cambia el perfil a sensible y elige tus comunas.</li>
+<li>En <strong>Reportar</strong>, envía un reporte: aparecerá en el <a href="#panel">Panel DAGMA</a> para su verificación.</li>
+</ol>
+<p class="note">El ICA se calcula con los puntos de corte de la Resolución 2254 de 2017 sobre el promedio móvil de 3 horas (valor preliminar). El mapa es esquemático, no a escala. Los valores de PM2.5 son simulados.</p>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-panel" aria-label="Panel institucional">
+<h2 style="font-size:clamp(26px,3.4vw,40px)">Panel de calidad del dato · DAGMA</h2>
+<p class="sim">Vista institucional simulada. Hora de referencia: <span id="p-hora">07:00</span>. Nombres de estaciones oficiales tomados del SVCASC; su comuna es aproximada y sus valores y estados aquí son simulados.</p>
+<div class="kpis" id="kpis"></div>
+<div class="pgrid">
+<div>
+<h3>Estaciones y nodos</h3>
+<div class="pbar">
+<label for="fil" class="sim">Filtrar por estado</label>
+<select id="fil"><option value="todos">Todos</option><option value="ok">Operando</option><option value="deriva">Deriva de calibración</option><option value="falla">Sin transmisión</option><option value="baja">Representatividad &lt; 75 %</option></select>
+<button class="btn2" id="exp">Exportar formato SISAIRE</button>
+</div>
+<div class="scroll"><table class="stack" id="tab"><thead><tr><th>Punto</th><th>Tipo</th><th>Comuna</th><th>PM2.5 3 h</th><th>Datos válidos</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div>
+<h3>Alertas por validar</h3>
+<div id="pal"></div>
+<h3 style="margin-top:20px">Reportes ciudadanos</h3>
+<div id="prep"></div>
+<h3 style="margin-top:20px">Bitácora de episodios</h3>
+<div id="plog"></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-datos" aria-label="Datos y método">
+<div class="dgrid">
+<div>
+<h2>Qué es real y qué es simulado</h2>
+<table class="stack"><thead><tr><th>Elemento</th><th>Tipo</th></tr></thead><tbody>
+<tr><td>Puntos de corte del ICA y fórmula</td><td>Real: Resolución 2254 de 2017</td></tr>
+<tr><td>Nombres de las estaciones del DAGMA que miden PM2.5</td><td>Real: SVCASC</td></tr>
+<tr><td>Las 22 comunas de Cali</td><td>Real; posición en el mapa esquemática</td></tr>
+<tr><td>Concentraciones horarias, estados de nodos, reportes y alertas</td><td>Simulado</td></tr>
+<tr><td>Franja de pico de 6:30 a 8:30 a. m.</td><td>Basada en observación publicada (El País, 2020)</td></tr>
+</tbody></table>
+<h2 style="margin-top:24px">Supuestos de la simulación</h2>
+<p>Cada comuna tiene un nivel de fondo de 7 a 12 µg/m³ y un factor de tráfico. El perfil horario suma un pico matutino centrado a las 7:30 a. m. y uno vespertino a las 6:30 p. m. El escenario de incendio suma hasta 45 µg/m³ en las comunas de ladera según su cercanía a los cerros. Se añade una variación determinística pequeña por comuna y hora.</p>
+</div>
+<div>
+<h2>ICA para PM2.5 (24 h)</h2>
+<table class="cut"><thead><tr><th>Categoría</th><th>ICA · µg/m³</th></tr></thead><tbody id="cuts"></tbody></table>
+<h2 style="margin-top:24px">Fuentes</h2>
+<ul class="src">
+<li><a href="https://www.cali.gov.co/dagma/publicaciones/38365/sistema-de-vigilancia-de-calidad-del-aire-de-cali-svcac/">DAGMA, Sistema de Vigilancia de Calidad del Aire de Cali</a></li>
+<li><a href="https://bart.ideam.gov.co/indiecosistemas/ind/aire/hm/1.%20HM%20Indice%20calidad%20aire.pdf">IDEAM, hoja metodológica del ICA</a></li>
+<li><a href="https://calidadaire.cvc.gov.co/sites/default/files/2026-02/Informe%20Calidad%20Aire%20A%C3%B1o%202025.pdf">CVC, Informe de calidad del aire 2025</a></li>
+<li><a href="https://www.cali.gov.co/cultura/publicaciones/190927/prototipo-geosmart-cali/">Alcaldía de Cali, prototipo GeoSmart Cali</a></li>
+</ul>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="foot"><p>AireCali · Propuesta académica hipotética, Ecología y Medio Ambiente, Ingeniería Informática. Los valores de concentración, estados de sensores, alertas y reportes son simulados y no representan mediciones reales.</p></footer>
+<noscript><p style="padding:16px">AireCali necesita JavaScript para funcionar.</p></noscript>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box">
+<h3 id="mt">Exportación simulada (CSV, formato SISAIRE)</h3>
+<p class="sim">El navegador de esta vista no permite descargas: copia el texto.</p>
+<pre id="csv"></pre>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn2" id="cp">Copiar</button><button class="btn2" id="cl">Cerrar</button></div>
+</div></div>
+
+<script src="js/app.js" defer></script>
+</body>
+</html>
